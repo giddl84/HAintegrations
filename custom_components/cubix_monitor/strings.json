@@ -1,0 +1,23 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ECO-WORTHY Cubix 100",
+        "description": "Verbindung zum ECO-WORTHY MQTT-Cloud-Broker. Die Integration liest ausschließlich Batteriedaten.",
+        "data": {
+          "host": "MQTT-Broker",
+          "port": "Port",
+          "username": "MQTT-Benutzername",
+          "password": "MQTT-Passwort",
+          "device_id": "Batterie-ID"
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "Die Geräte-ID muss aus genau 12 hexadezimalen Zeichen bestehen."
+    },
+    "abort": {
+      "already_configured": "Diese Batterie ist bereits eingerichtet."
+    }
+  }
+}
