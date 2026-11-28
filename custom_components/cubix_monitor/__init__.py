@@ -127,10 +127,11 @@ async def async_setup_entry(
         client.username_pw_set(username, password)
 
     def update_coordinator(decoded):
-        """Merge telemetry values into coordinator data."""
+        """Update coordinator safely on the HA event loop."""
 
         merged = dict(coordinator.data or {})
         merged.update(decoded)
+
         coordinator.async_set_updated_data(merged)
 
     def on_connect(
@@ -164,15 +165,18 @@ async def async_setup_entry(
                 topic,
             )
 
-    def on_message(client, userdata, message):
+       def on_message(client, userdata, message):
         """Process incoming battery telemetry."""
 
         decoded = decode_payload(message.payload)
 
         if decoded:
-            # Paho calls this function from its own thread.
-            # Schedule coordinator update on the HA event loop.
-            hass.add_job(update_coordinator, decoded)
+            # Paho runs in a background thread.
+            # Schedule the update explicitly on the HA event loop.
+            hass.loop.call_soon_threadsafe(
+                update_coordinator,
+                decoded,
+            )
 
     def on_disconnect(
         client,
