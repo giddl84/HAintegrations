@@ -3,13 +3,13 @@
   "name": "ECO-WORTHY Cubix Monitor",
   "codeowners": ["@giddl84"],
   "dependencies": [],
-  "documentation": "https://github.com/giddl84/cubix_monitor/blob/main/README.md",
+  "documentation": "https://github.com/giddl84/HAintegrations/blob/main/custom_components/cubix_monitor/README.md",
   "integration_type": "hub",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/giddl84/cubix_monitor/issues",
+  "issue_tracker": "https://github.com/giddl84/HAintegrations/issues",
   "loggers": ["cubix_monitor"],
   "requirements": [
     "paho-mqtt>=2.1.0"
   ],
-  "version": "0.1.3"
+  "version": "0.1.4"
 }

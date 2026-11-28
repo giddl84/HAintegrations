@@ -127,7 +127,7 @@ async def async_setup_entry(
         client.username_pw_set(username, password)
 
     def update_coordinator(decoded):
-        """Update coordinator safely on the HA event loop."""
+        """Update coordinator on the HA event loop."""
 
         merged = dict(coordinator.data or {})
         merged.update(decoded)
@@ -141,7 +141,7 @@ async def async_setup_entry(
         reason_code,
         properties,
     ):
-        """Subscribe only to the two device-specific topics."""
+        """Subscribe to the two device-specific topics."""
 
         if reason_code.is_failure:
             _LOGGER.error(
@@ -158,6 +158,7 @@ async def async_setup_entry(
             topic = topic_template.format(
                 device_id=device_id
             )
+
             client.subscribe(topic, qos=0)
 
             _LOGGER.info(
@@ -165,14 +166,12 @@ async def async_setup_entry(
                 topic,
             )
 
-       def on_message(client, userdata, message):
+    def on_message(client, userdata, message):
         """Process incoming battery telemetry."""
 
         decoded = decode_payload(message.payload)
 
         if decoded:
-            # Paho runs in a background thread.
-            # Schedule the update explicitly on the HA event loop.
             hass.loop.call_soon_threadsafe(
                 update_coordinator,
                 decoded,

@@ -1,5 +1,6 @@
 Only German integration at the Moment. Translation will be available soon
 
+Getestet mit Homassistant 2026.9.4
 Voraussetzungen:
 -EcoWorthy Cubix 100 mit aktiver WLAN-Verbindung.
 -MQTT Zugangsdaten des Akkus
@@ -22,3 +23,11 @@ Die Integration greift auf die MQTT Kommunikation des Akkus mit dem EcoWorthy Se
 -Zellspannung max.
 -Zellspanung min.
 -Zellspannnungsdifferenz
+
+
+Verison History:
+0.1.4: first functioning
+
+0.1.3: second try
+
+0.1.2: first try
