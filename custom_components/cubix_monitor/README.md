@@ -32,6 +32,9 @@ Die Integration greift auf die MQTT Kommunikation des Akkus mit dem EcoWorthy Se
 -Zellspannung max.
 -Zellspanung min.
 -Zellspannnungsdifferenz
+-Temperaturen
+
+Achtung! Es werden nicht alle Werte automatisiert übertragen (z.B. Temperaturen), Detaillierte Abfrage funktioniert nur wenn die App geöffnet wird.
 
 
 Verison History:
