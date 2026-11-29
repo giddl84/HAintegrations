@@ -1,6 +1,6 @@
 {
   "domain": "cubix_monitor",
-  "name": "ECO-WORTHY Cubix Monitor",
+  "name": "ECO-WORTHY Cubix 100 Monitor",
   "codeowners": ["@giddl84"],
   "dependencies": [],
   "documentation": "https://github.com/giddl84/HAintegrations/blob/main/custom_components/cubix_monitor/README.md",

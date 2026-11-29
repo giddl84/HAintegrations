@@ -9,8 +9,17 @@ Voraussetzungen:
 Installation:
 1. Repository herunterladen  und entpacken.
 2. Den Ordner custom_components/cubix_monitor in das Home-Assistant-Verzeichnis /config/custom_components/ kopieren.
-3. Home Assistant neu starten.
-4. Unter Einstellungen → Geräte & Dienste → Integration hinzufügen nach Meine Integration suchen und einrichten.
+3. Eintrag in configuration.yaml hinzufügen:
+
+cubix_monitor:
+  host: "47.254.32.119"
+  port: 1883
+  username: !secret cubix_mqtt_username
+  password: !secret cubix_mqtt_password
+  device_id: "123456789012"
+  
+4. Home Assistant neu starten.
+5. Unter Einstellungen → Geräte & Dienste → Integration hinzufügen nach Meine Integration suchen und einrichten.
 
 Funktionsweise:
 Die Integration greift auf die MQTT Kommunikation des Akkus mit dem EcoWorthy Server zu und übersetzt diese zur Anzeige der folgenden Werte:
@@ -26,6 +35,8 @@ Die Integration greift auf die MQTT Kommunikation des Akkus mit dem EcoWorthy Se
 
 
 Verison History:
+0.1.5: added Temperature Values
+
 0.1.4: first functioning
 
 0.1.3: second try

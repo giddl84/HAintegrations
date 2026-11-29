@@ -1,3 +1,4 @@
+
 """Decoder for ECO-WORTHY Cubix battery telemetry."""
 
 import logging
@@ -19,6 +20,12 @@ def _i16(data: bytes, offset: int) -> int:
         byteorder="big",
         signed=True,
     )
+
+
+def _temperature(data: bytes, offset: int) -> float:
+    """Decode ECO-WORTHY temperature value."""
+
+    return round((_u16(data, offset) - 500) / 10.0, 1)
 
 
 def decode_payload(payload: bytes) -> dict:
@@ -66,11 +73,24 @@ def decode_payload(payload: bytes) -> dict:
             "soh": soh,
         })
 
-    # BMS cell voltage packet: type 0178.
+    # BMS cell voltage and temperature packet: type 0178.
     elif packet_type == b"\x01\x78":
 
         if len(payload) < 114:
             return {}
+
+        # Temperature information.
+        # Values are unsigned 16-bit big-endian.
+        # Conversion: (raw value - 500) / 10.
+
+        result.update({
+            "mos_temperature": _temperature(payload, 30),
+            "ambient_temperature": _temperature(payload, 32),
+            "temp_max_sensor": _u16(payload, 62),
+            "temp_max": _temperature(payload, 64),
+            "temp_min_sensor": _u16(payload, 66),
+            "temp_min": _temperature(payload, 68),
+        })
 
         cells = []
 
