@@ -24,6 +24,7 @@ from .const import (
 from .decoder import decode_payload
 
 _LOGGER = logging.getLogger(__name__)
+OFFLINE_TIMEOUT = 180
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -126,13 +127,53 @@ async def async_setup_entry(
     if username:
         client.username_pw_set(username, password)
 
+    last_values = {}
+    online = False
+    watchdog = None
+    stopped = False
+
+    def publish():
+        data = dict(last_values)
+        data["online"] = online
+        if not online:
+            data.update(current=0.0, power=0.0)
+        coordinator.async_set_updated_data(data)
+
+    def mark_offline():
+        nonlocal online, watchdog
+        if stopped:
+            return
+        if watchdog is not None:
+            watchdog.cancel()
+            watchdog = None
+        if online:
+            _LOGGER.info("Cubix offline: keine aktuellen Batteriedaten.")
+        online = False
+        publish()
+
     def update_coordinator(decoded):
-        """Update coordinator on the HA event loop."""
+        nonlocal online, watchdog
+        if stopped:
+            return
+        last_values.update(decoded)
+        # Only general telemetry can establish current/power freshness.
+        if "current" in decoded and "power" in decoded:
+            if watchdog is not None:
+                watchdog.cancel()
+            if not online:
+                _LOGGER.info("Cubix Batteriedaten wieder verfügbar.")
+            online = True
+            watchdog = hass.loop.call_later(OFFLINE_TIMEOUT, mark_offline)
+        publish()
 
-        merged = dict(coordinator.data or {})
-        merged.update(decoded)
+    def stop_watchdog():
+        nonlocal stopped, watchdog
+        stopped = True
+        if watchdog is not None:
+            watchdog.cancel()
+            watchdog = None
 
-        coordinator.async_set_updated_data(merged)
+    publish()
 
     def on_connect(
         client,
@@ -171,7 +212,7 @@ async def async_setup_entry(
 
         decoded = decode_payload(message.payload)
 
-        if decoded:
+        if decoded and not message.retain:
             hass.loop.call_soon_threadsafe(
                 update_coordinator,
                 decoded,
@@ -190,6 +231,7 @@ async def async_setup_entry(
             "ECO-WORTHY MQTT-Verbindung getrennt: %s",
             reason_code,
         )
+        hass.loop.call_soon_threadsafe(mark_offline)
 
     client.on_connect = on_connect
     client.on_message = on_message
@@ -200,6 +242,7 @@ async def async_setup_entry(
     hass.data[DOMAIN][entry.entry_id] = {
         "coordinator": coordinator,
         "client": client,
+        "stop_watchdog": stop_watchdog,
     }
 
     try:
@@ -211,6 +254,7 @@ async def async_setup_entry(
         client.loop_start()
 
     except Exception:
+        stop_watchdog()
         hass.data[DOMAIN].pop(entry.entry_id, None)
         _LOGGER.exception(
             "ECO-WORTHY MQTT-Verbindung konnte nicht gestartet werden."
@@ -219,7 +263,7 @@ async def async_setup_entry(
 
     await hass.config_entries.async_forward_entry_setups(
         entry,
-        ["sensor"],
+        ["sensor", "binary_sensor"],
     )
 
     _LOGGER.info(
@@ -237,14 +281,15 @@ async def async_unload_entry(
 
     unload_ok = await hass.config_entries.async_unload_platforms(
         entry,
-        ["sensor"],
+        ["sensor", "binary_sensor"],
     )
 
     if unload_ok:
         data = hass.data[DOMAIN].pop(entry.entry_id)
         client = data["client"]
 
-        client.disconnect()
-        client.loop_stop()
+        data["stop_watchdog"]()
+        await hass.async_add_executor_job(client.disconnect)
+        await hass.async_add_executor_job(client.loop_stop)
 
     return unload_ok

@@ -231,8 +231,8 @@ class CubixSensor(
         """Only report available after receiving telemetry."""
 
         return (
-            super().available
-            and self.coordinator.data is not None
+            self.coordinator.data is not None
+            and self.native_value is not None
         )
 
     @property

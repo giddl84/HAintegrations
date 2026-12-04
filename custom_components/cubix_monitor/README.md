@@ -1,4 +1,4 @@
-Only German integration at the Moment. Translation will be available soon
+Only German integration at the moment. Translation will be available soon
 
 Getestet mit Homassistant 2026.9.4
 Voraussetzungen:
@@ -38,6 +38,8 @@ Achtung! Es werden nicht alle Werte automatisiert übertragen (z.B. Temperaturen
 
 
 Verison History:
+0.1.6: added offline recognition
+
 0.1.5: added Temperature Values
 
 0.1.4: first functioning
@@ -45,3 +47,5 @@ Verison History:
 0.1.3: second try
 
 0.1.2: first try
+
+
